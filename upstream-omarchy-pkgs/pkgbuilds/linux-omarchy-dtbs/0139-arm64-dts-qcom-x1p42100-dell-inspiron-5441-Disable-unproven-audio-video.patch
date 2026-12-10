@@ -1,0 +1,36 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+Subject: [PATCH] arm64: dts: qcom: x1p42100-dell-inspiron-5441: Disable unproven audio/video
+
+The Inspiron 5441 speaker topology has not been validated on production
+units, and the nearly-working community tree for this laptop disables it
+after probe failures. Keep sound and the unproven Iris video decoder out
+of the experimental installer while retaining ADSP and CDSP, which are
+also needed for Type-C notification handling.
+
+---
+--- a/arch/arm64/boot/dts/qcom/x1p42100-dell-inspiron-14-plus-5441.dts
++++ b/arch/arm64/boot/dts/qcom/x1p42100-dell-inspiron-14-plus-5441.dts
+@@ -39,7 +39,7 @@
+ 
+ &iris {
+ 	firmware-name = "qcom/x1p42100/dell/inspiron-14-plus-5441/qcvss8380_pa.mbn";
+-	status = "okay";
++	status = "disabled";
+ };
+ 
+ &mdss_dp3 {
+@@ -94,6 +94,14 @@
+ 	};
+ };
+ 
++&sound {
++	status = "disabled";
++};
++
++&swr0 {
++	status = "disabled";
++};
++
+ &swr0 {
+ 	/* WSA884x, Left Speaker */
+ 	left_spkr: speaker@0,0 {

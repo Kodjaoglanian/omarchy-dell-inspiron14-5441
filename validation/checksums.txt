@@ -1,0 +1,12 @@
+15fad00e7d67863fc4daea48df55b4ea6c5fed25a6507bad462bf414443b1605 *dts/x1p42100-dell-inspiron-14-plus-5441.experimental.dtb
+360d539977960271259aef17c5e7cd7421dcb95ac0003c270a14b601b941bc56 *dts/x1p42100-dell-inspiron-14-plus-5441.experimental.dts
+28084fa961a447fbc73f522af75fa669b3fe5b4123aa1935f0d6f0ca1fe33cdd *patches/linux-omarchy-dtbs/0138-arm64-dts-qcom-x1p42100-dell-inspiron-5441-Power-the-backlight.patch
+8bfe04aafaefaba0933ed2c36f9853f1894a817b5e569d61bbe9093cd698992f *patches/linux-omarchy-dtbs/0139-arm64-dts-qcom-x1p42100-dell-inspiron-5441-Disable-unproven-audio-video.patch
+90554e4ae6d43678af92fbfe34b0db8528e11607de0d194b97eb1a5c39e6a572 *patches/reference/0000-dell5441-hwid-variant.patch
+26ba1b78831573b448aae568a4bb7f430a0cf5bd8430817de428814ad4875ea2 *patches/reference/dell5441-pkgbuild-and-hwid.diff
+a2743e5177b6f7d1b3d6a739bae545ee5195bb950e27e876e623763ba1d95b73 *patches/upstream-omarchy-pkgs/0001-add-lgd-panel-hwids.diff
+41b83eba9d53376e5379c113126f32bf6a7e25c0390a1d759baa46f40208754b *patches/upstream-omarchy-pkgs/0002-backlight-and-disable-audio-video.diff
+28084fa961a447fbc73f522af75fa669b3fe5b4123aa1935f0d6f0ca1fe33cdd *upstream-omarchy-pkgs/pkgbuilds/linux-omarchy-dtbs/0138-arm64-dts-qcom-x1p42100-dell-inspiron-5441-Power-the-backlight.patch
+8bfe04aafaefaba0933ed2c36f9853f1894a817b5e569d61bbe9093cd698992f *upstream-omarchy-pkgs/pkgbuilds/linux-omarchy-dtbs/0139-arm64-dts-qcom-x1p42100-dell-inspiron-5441-Disable-unproven-audio-video.patch
+18e23a9cea57d569be53cd404f2be1c0206a43665f7ef7571a5efe4e95a6dd84 *upstream-omarchy-pkgs/pkgbuilds/linux-omarchy-dtbs/PKGBUILD
+214cee39c2d1ff05acb1f9ee90e1014628f621c115c32604db3bba6fc7efdcb7 *upstream-omarchy-pkgs/pkgbuilds/linux-omarchy-dtbs/x1p42100-dell-inspiron-14-plus-5441.json

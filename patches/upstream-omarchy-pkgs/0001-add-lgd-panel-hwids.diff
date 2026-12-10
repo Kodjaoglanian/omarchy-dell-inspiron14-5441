@@ -1,0 +1,17 @@
+diff --git a/pkgbuilds/linux-omarchy-dtbs/x1p42100-dell-inspiron-14-plus-5441.json b/pkgbuilds/linux-omarchy-dtbs/x1p42100-dell-inspiron-14-plus-5441.json
+index edafbc1..e5fb97b 100644
+--- a/pkgbuilds/linux-omarchy-dtbs/x1p42100-dell-inspiron-14-plus-5441.json
++++ b/pkgbuilds/linux-omarchy-dtbs/x1p42100-dell-inspiron-14-plus-5441.json
+@@ -7,6 +7,11 @@
+         "292909ae-0328-5ee8-b965-f8d64266ea1f",
+         "f110a06d-0540-5b88-9dab-25f4f1f2073d",
+         "11c02816-fd4f-554c-945d-06331bb5089a",
+-        "402dea86-8a39-50fc-84b4-2e373e1bb25a"
++        "402dea86-8a39-50fc-84b4-2e373e1bb25a",
++        "d8bc7a2f-05f0-5983-abb2-b0ffcbe47bf4",
++        "f2d7abf1-668c-5adf-94f8-5231d3f92e0f",
++        "be47367f-a666-5bc3-aa35-ef681c846099",
++        "c97daef6-221d-5565-974a-9e14acc519bd",
++        "1683f9ac-a3d1-557d-8890-affe263329da"
+     ]
+ }

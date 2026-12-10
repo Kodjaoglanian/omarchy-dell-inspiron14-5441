@@ -1,0 +1,45 @@
+===recipe-hygiene===
+PASS: recipe hygiene checks passed across $WORKSPACE/omarchy-pkgs/pkgbuilds
+rh=0
+===pinned-sources===
+PASS: 192 git source(s) across pkgbuilds/ are pinned to a commit or tag
+pinned=0
+===package-metadata===
+PASS: every package's metadata is valid
+PASS: fast ring with rebuild_on is refused
+PASS: rebuild_on off the fast ring is fine
+PASS: a channels key is refused
+PASS: review with an upstream watch is fine
+PASS: review with rebuild_on is fine
+PASS: review must be boolean
+PASS: review with auto_merge is refused
+PASS: review without a watch is refused
+PASS: a five-minute package syncs only in the five-minute group
+PASS: five-minute without auto_merge is refused
+PASS: package_pkgbuild_var reads pkgver for x86_64
+PASS: package_pkgbuild_var reads pkgrel for x86_64
+PASS: package_pkgbuild_var follows CARCH
+PASS: package_pkgbuild_var reports failure on unsupported arch
+PASS: packages_for_upstream_sync five-minute selects only five-minute packages
+PASS: packages_for_upstream_sync auto-merge selects only hourly auto-merge packages
+PASS: packages_for_upstream_sync reviewed includes malformed upstream and excludes auto-merge
+PASS: packages_for_upstream_sync all selects every upstream package
+PASS: packages_for_upstream_sync rejects invalid lane
+metadata=0
+===pkgname-unique===
+PASS: each pkgname is built by one directory per architecture
+PASS: a name built twice is refused
+PASS: an arch-conditional duplicate is refused
+PASS: an arch=any collision across architectures is refused
+PASS: a PKGBUILD with a syntax error fails the check
+PASS: a PKGBUILD with a failing top-level command fails the check
+PASS: a PKGBUILD that returns non-zero after declaring metadata fails the check
+PASS: a PKGBUILD with an empty arch entry fails the check
+unique=0
+===pgp-keys-vendored===
+PASS: every validpgpkeys entry ships as keys/pgp/<FINGERPRINT>.asc holding that key
+PASS: an arch-conditional validpgpkeys entry without a vendored key is refused
+PASS: a PKGBUILD with a syntax error fails the check
+PASS: a PKGBUILD with a failing top-level command fails the check
+PASS: a PKGBUILD that returns non-zero after declaring metadata fails the check
+pgp=0

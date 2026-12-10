@@ -1,0 +1,39 @@
+diff --git a/pkgbuilds/linux-omarchy-dtbs/PKGBUILD b/pkgbuilds/linux-omarchy-dtbs/PKGBUILD
+index 5cfe884..2bb5aaa 100644
+--- a/pkgbuilds/linux-omarchy-dtbs/PKGBUILD
++++ b/pkgbuilds/linux-omarchy-dtbs/PKGBUILD
+@@ -22,7 +22,7 @@ _kernel=linux-omarchy
+ # Mica EC/panel/ADSP fixes and matching headers published in #5189.
+ _kernel_min=7.3.6-52
+ pkgver=7.3
+-pkgrel=149
++pkgrel=150
+ pkgdesc="Device trees and hardware IDs for the Snapdragon laptops on $_kernel"
+ url='https://omarchy.org'
+ arch=(aarch64)
+@@ -444,7 +444,7 @@ b2sums=('3958fea31ee1141c79ccb01ef8dea9402c9dbc44876698dab92679a017208ac620da1da
+         'a947fcc55e3a446c2b42c6b556d81cd7c3fe38b87d3afcb96c0e659dff28d7e4e5541e153aba2ce6e89a070102ae194fb7cd8b4c3ffad70643056c6074a42026'
+         '73a8a48c772476d6c587c725d686f55e6e6893c7ad46faa4236c055f112db72a369dcc1b9c0d335be1289cbc19b83314fe7cb8356c828d8c03d222081b8ac9bd'
+         '93b07d95cce54b955589041bf7d8401da2961388cb0f5e23ab2afa150a3266c30c20ac0d046929d7b47eaa446c084d73946ee79367b79ab9f9a7d44cb636f550'
+-        '78c9cef533c7d3203ba12119e3f54247eb0dfc4c85b4a2e478f9d30206afdea345b6872d21c712580f57a574bbb475da87d668a00d367deac739623836d3a217'
++        'e1ce565df4ddc7366ef48146c9b864d132790e9b04994e59bb6a92fa99b96e70cdee16744a85b7253105254f6ef227822698905e5d37b49adc70019cd4733388'
+         '023863838f1626cb83f4793b2c66ea0fcdc460925a110362e4245dd7e156150f087dd497e94e364a400e84e378fb174410e24a045b5edc9b8413e00d59bd4f15'
+         'bc710a307f6381363d9c75e3e7dd3b006320a0aa4a5338e575defca65019a8e02d7cd6c6be9906bf4b795d3f09fdc85c02cee0fc7a4d80bf4ad8034423657af1'
+         'efa1514778cc54ed0a2a558c09f2a7a23633dbc9aafb02d052b69b8b8a2fa98cc6b8848b4062611e93f8857fd7d30a5161fd45b10500d1bffde74e97df62dd2a'
+diff --git a/pkgbuilds/linux-omarchy-dtbs/x1p42100-dell-inspiron-14-plus-5441.json b/pkgbuilds/linux-omarchy-dtbs/x1p42100-dell-inspiron-14-plus-5441.json
+index edafbc1..e5fb97b 100644
+--- a/pkgbuilds/linux-omarchy-dtbs/x1p42100-dell-inspiron-14-plus-5441.json
++++ b/pkgbuilds/linux-omarchy-dtbs/x1p42100-dell-inspiron-14-plus-5441.json
+@@ -7,6 +7,11 @@
+         "292909ae-0328-5ee8-b965-f8d64266ea1f",
+         "f110a06d-0540-5b88-9dab-25f4f1f2073d",
+         "11c02816-fd4f-554c-945d-06331bb5089a",
+-        "402dea86-8a39-50fc-84b4-2e373e1bb25a"
++        "402dea86-8a39-50fc-84b4-2e373e1bb25a",
++        "d8bc7a2f-05f0-5983-abb2-b0ffcbe47bf4",
++        "f2d7abf1-668c-5adf-94f8-5231d3f92e0f",
++        "be47367f-a666-5bc3-aa35-ef681c846099",
++        "c97daef6-221d-5565-974a-9e14acc519bd",
++        "1683f9ac-a3d1-557d-8890-affe263329da"
+     ]
+ }

@@ -1,0 +1,12 @@
+# Large or machine-specific artifacts are intentionally not published.
+*.iso
+*.img
+*.pkg.tar.zst
+*.zip
+*.log
+!validation/*.log
+backup/
+logs/
+usb/
+hardware/
+output/
