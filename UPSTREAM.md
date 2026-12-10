@@ -1,67 +1,27 @@
-# Contribuição upstream
+# Contribuição upstream (`omacom/omarchy-pkgs`)
 
-## Antes de abrir PR
+## Estado da validação em hardware real (`0DM3W1` / `LGD07a6`)
 
-Validar em hardware real:
+- [x] Boot UEFI até o ambiente live do Omarchy
+- [x] Display e backlight (`0138`)
+- [x] Teclado e touchpad
+- [x] Wi-Fi e Bluetooth
+- [x] Fast checks de `omarchy-pkgs` (`recipe-hygiene.py`, `pinned-sources.sh`, `package-metadata.sh`, `pkgname-unique.sh`, `pgp-keys-vendored.sh`)
+- [ ] Áudio (2x WSA884x + WCD9385 + DMIC) com `alsa-ucm-conf` v2 — pronto para teste na ISO v2
+- [ ] Câmera e microfone
 
-- boot até o ambiente live;
-- painel/backlight funcionando;
-- teclado e touchpad;
-- USB e armazenamento;
-- Wi-Fi, se aplicável;
-- ausência de kernel panic ou reboot;
-- comportamento em ambas as variantes conhecidas do Dell 5441, quando possível.
+## PR 1 — `linux-omarchy-dtbs`: corrigir CHIDs (zeros à esquerda) e adicionar variante `0DM3W1`
 
-## PR 1 — hwids
+`systemd-stub` (`src/boot/chid.c`) remove zeros à esquerda dos campos SMBIOS (`0C84` → `C84`, `0DGG6Y` → `DGG6Y`, `0DM3W1` → `DM3W1`). Os CHIDs originais de `x1p42100-dell-inspiron-14-plus-5441.json` (e provavelmente `x1p64100-dell-inspiron-14-plus-5441.json` e `sc8180xp-dell-inspiron-3420.json`) foram calculados preservando os zeros à esquerda e nunca davam match no `systemd-stub`.
 
-Usar somente `patches/upstream-omarchy-pkgs/0001-add-lgd-panel-hwids.diff`.
+Patch: `patches/upstream-omarchy-pkgs/0001-fix-dell5441-stripped-chids.diff`.
 
-Mensagem sugerida:
+## PR 2 — `linux-omarchy-dtbs`: alimentação e enable do backlight (`0138`)
 
-```text
-Add hwids for the Dell Inspiron 5441 LGD panel variant
+Patch: `patches/linux-omarchy-dtbs/0138-arm64-dts-qcom-x1p42100-dell-inspiron-5441-Power-the-backlight.patch`.
 
-The existing Dell 5441 hwid list only matches the CSOT panel variant.
-Add the five CHIDs from the LGD07a6 variant so systemd-stub selects the
-Dell DTB on that board as well.
-```
+## PR 3 — `alsa-ucm-conf`: perfil 2-speakers para Dell Inspiron 14 5441
 
-Esse PR não deve incluir backlight nem desativação de áudio/vídeo.
+Restringe `If.DellLatitude7455` (4 alto-falantes) a `Latitude` e `Inspiron 14 Plus 7441` e adiciona `DELL-Inspiron-14-5441.conf` + `Inspiron14-5441-HiFi.conf` (2x WSA884x com `PA Volume` 6, WCD9385 headset, VA DMIC0/1).
 
-## PR 2 — backlight e áudio/vídeo
-
-Usar `patches/upstream-omarchy-pkgs/0002-backlight-and-disable-audio-video.diff`.
-
-Antes do PR:
-
-- confirmar o backlight em hardware real;
-- decidir se a desativação de áudio/Iris continua necessária;
-- se o áudio já funcionar, remover `0139` do PR;
-- se Iris for necessário, testar e remover a desativação correspondente;
-- anexar logs e uma descrição objetiva do teste.
-
-## Checks obrigatórios
-
-```bash
-python3 tests/recipe-hygiene.py
-tests/pinned-sources.sh
-tests/package-metadata.sh
-tests/pkgname-unique.sh
-tests/pgp-keys-vendored.sh
-```
-
-## Regras relevantes do omarchy-pkgs
-
-- patches de Device Tree puro ficam em `pkgbuilds/linux-omarchy-dtbs`;
-- não alterar `.dtsi` compartilhado do SoC para quirks de uma placa;
-- qualquer mudança de conteúdo empacotado exige `pkgrel` para frente;
-- manter `source` e `b2sums` alinhados;
-- firmware OEM deve ser instalado comprimido com `.xz`.
-
-## Evidência para o PR
-
-- `validation/README.md`;
-- hashes da ISO e do DTB;
-- `validation/hwids-bin-verification.log`;
-- `validation/omarchy-pkgs-fast-checks.log`;
-- descrição do teste de boot e dos periféricos.
+Arquivos: `upstream-omarchy-pkgs/pkgbuilds/alsa-ucm-conf/` e `patches/upstream-omarchy-pkgs/0003-alsa-ucm-conf-dell5441-2spk.diff`.

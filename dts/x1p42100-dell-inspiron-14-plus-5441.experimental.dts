@@ -57,7 +57,7 @@
 
 &iris {
 	firmware-name = "qcom/x1p42100/dell/inspiron-14-plus-5441/qcvss8380_pa.mbn";
-	status = "disabled";
+	status = "okay";
 };
 
 &mdss_dp3 {
@@ -125,14 +125,6 @@
 				    <&swr0 0>, <&lpass_wsamacro 0>;
 		};
 	};
-};
-
-&sound {
-	status = "disabled";
-};
-
-&swr0 {
-	status = "disabled";
 };
 
 &swr0 {

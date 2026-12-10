@@ -1,0 +1,78 @@
+diff --git a/pkgbuilds/alsa-ucm-conf/PKGBUILD b/pkgbuilds/alsa-ucm-conf/PKGBUILD
+index 90819bb..4cc8c86 100644
+--- a/pkgbuilds/alsa-ucm-conf/PKGBUILD
++++ b/pkgbuilds/alsa-ucm-conf/PKGBUILD
+@@ -85,7 +85,7 @@
+ pkgname=alsa-ucm-conf
+ _commit=d260eedd1900dbf3b477047e048d5382a5f50e24
+ pkgver=1.2.16.1.r45.gd260eed
+-pkgrel=13
++pkgrel=14
+ pkgdesc="ALSA Use Case Manager configuration (and topologies), upstream's master for the Snapdragon X2 profiles"
+ arch=('aarch64')
+ url="https://alsa-project.org/"
+@@ -113,7 +113,10 @@ source=("$pkgname::git+https://github.com/alsa-project/alsa-ucm-conf.git#commit=
+         'glymur-ZenbookA14-HiFi.conf'
+         'HP-OMNIBOOK-5.conf'
+         'HP-OMNIBOOK-5-HiFi.conf'
+-        'x1e80100-hp-omnibook-5.conf')
++        'x1e80100-hp-omnibook-5.conf'
++        'DELL-Inspiron-14-5441.conf'
++        'Inspiron14-5441-HiFi.conf'
++        'x1e80100-dell-inspiron-14-5441.conf')
+ sha256sums=('SKIP'
+             'e76b18d4a41673af9b7bf867ce203e907de8ea26ae4d7cb03bf6d767e78f9b9e'
+             '0e3d96499c79c1c87eb66b5cdd64d4dfc15523ecbb5c92cff12528ab34d00679'
+@@ -136,7 +139,10 @@ sha256sums=('SKIP'
+             'a03ea31dc2484301bd0d0478f2ecaa5d560895e80008759d52c974012e1218c6'
+             'd635a0e67c80f955b6b963922d032ee2976829ad32a0c8cb25e38c0f4e5f971f'
+             '248756984e5271199573fd265cb283cdc9ff7b4cd9e4e100f610b7ca84ba21d0'
+-            '8c21d911c7450e47ca0a7bd4852cf7c078e257475c10f47ff1f320810b8ec969')
++            '8c21d911c7450e47ca0a7bd4852cf7c078e257475c10f47ff1f320810b8ec969'
++            'a76a8bd3d91ca198e7f261ab00d096c62b39cb54616f8a333fcee26e0ed16d9d'
++            '27c893e6e857752784aa65b6410a8bc96f1f50c5461431d96fc7ba8e2e735e5e'
++            '4d782f4b843875045e1f7ea6f2ee6498460451d9d26c45c58cd50b7a3df500b7')
+ 
+ package() {
+   cd "$pkgname"
+@@ -149,7 +155,8 @@ package() {
+     "$srcdir"/MICROSOFT-Surface-Laptop-7.conf "$srcdir"/SurfaceLaptop7-HiFi.conf \
+     "$srcdir"/Samsung-GalaxyBook4Edge.conf "$srcdir"/Samsung-GalaxyBook4Edge-HiFi.conf \
+     "$srcdir"/LENOVO-IdeaPad-Slim-3x.conf "$srcdir"/IdeaPad-Slim-3x-HiFi.conf \
+-    "$srcdir"/HP-OMNIBOOK-5.conf "$srcdir"/HP-OMNIBOOK-5-HiFi.conf -t "$qcom"
++    "$srcdir"/HP-OMNIBOOK-5.conf "$srcdir"/HP-OMNIBOOK-5-HiFi.conf \
++    "$srcdir"/DELL-Inspiron-14-5441.conf "$srcdir"/Inspiron14-5441-HiFi.conf -t "$qcom"
+ 
+   install -vDm 644 "$srcdir"/glymur-ZenbookA14-HiFi.conf \
+     "$pkgdir/usr/share/alsa/ucm2/Qualcomm/glymur/ZenbookA14-HiFi.conf"
+@@ -190,6 +197,20 @@ package() {
+     return 1
+   fi
+ 
++  # Upstream's DellLatitude7455 catches all Dell Inspiron models (including the
++  # 2-speaker Inspiron 14 5441) and loads the 4-speaker Latitude 7455 profile.
++  # Narrow it to Latitude and Inspiron 14 Plus 7441 so only DellInspiron5441
++  # answers for the Inspiron 14 5441.
++  grep -qF 'Regex "Dell Inc.*(Latitude|Inspiron).*"' "$qcom/x1e80100.conf"
++  sed -i '/If\.DellLatitude7455/,/True\.Include\.latitude/ {
++    s#String "${var:DMI_info}"#String "${var:DMI_info}-${sys:devices/virtual/dmi/id/product_name}"#
++    s#Regex "Dell Inc\.\*(Latitude|Inspiron)\.\*"#Regex "Dell Inc.*(Latitude.*|Inspiron.*-Inspiron 14 Plus 7441.*)"#
++  }' "$qcom/x1e80100.conf"
++  if grep -qF 'Regex "Dell Inc.*(Latitude|Inspiron).*"' "$qcom/x1e80100.conf" || ! grep -qF 'Inspiron 14 Plus 7441' "$qcom/x1e80100.conf"; then
++    echo "upstream's DellLatitude7455 match still catches the Inspiron 14 5441" >&2
++    return 1
++  fi
++
+   cat "$srcdir"/x1e80100-asus-proart-pz13.conf \
+     "$srcdir"/x1e80100-microsoft-surface-laptop-13.conf \
+     "$srcdir"/x1e80100-acer-aspire-16-ai.conf \
+@@ -198,7 +219,8 @@ package() {
+     "$srcdir"/x1e80100-asus-vivobook-s16.conf \
+     "$srcdir"/x1e80100-samsung-galaxy-book4-edge-14.conf \
+     "$srcdir"/x1e80100-lenovo-ideapad-slim-3x.conf \
+-    "$srcdir"/x1e80100-hp-omnibook-5.conf >>"$qcom/x1e80100.conf"
++    "$srcdir"/x1e80100-hp-omnibook-5.conf \
++    "$srcdir"/x1e80100-dell-inspiron-14-5441.conf >>"$qcom/x1e80100.conf"
+   install -vDm 644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+   install -vDm 644 README.md -t "$pkgdir/usr/share/doc/$pkgname"
+   install -vDm 644 ucm2/README.md -t "$pkgdir/usr/share/doc/$pkgname/ucm2"

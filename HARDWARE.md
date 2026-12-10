@@ -9,19 +9,28 @@
 - SKU: `0C84`
 - BIOS: Dell `2.17.0`
 - Painel: `LGD07a6`
+- Áudio Windows: `"Thena 2spk"` (`SUBSYS_10280C84`, 2x WSA884x em `swr0`, WCD9385 em `swr1`/`swr2`, VA DMIC0/DMIC1)
 - Compatible do DTS: `dell,purwa-inspiron-14-plus-5441`
 
-## Variantes conhecidas
+## CHIDs reais do `systemd-stub` (sem zeros à esquerda)
 
-A variante usada como referência upstream é o report `c4e26892`, com baseboard `0DGG6Y` e painel CSOT. Este notebook é o report `a1c78b83`, com baseboard `0DM3W1` e painel `LGD07a6`.
+O `systemd-stub` remove zeros à esquerda dos campos SMBIOS (`0C84` → `C84`, `0DM3W1` → `DM3W1`, `0DGG6Y` → `DGG6Y`) antes de calcular os CHIDs.
 
-A lista upstream original do Dell 5441 continha apenas os cinco CHIDs da variante `c4e26892`. Os cinco CHIDs da variante `LGD07a6` foram adicionados neste trabalho:
+### Variante `0DM3W1` (`LGD07a6`, report `a1c78b83`)
 
-- `d8bc7a2f-05f0-5983-abb2-b0ffcbe47bf4`
-- `f2d7abf1-668c-5adf-94f8-5231d3f92e0f`
-- `be47367f-a666-5bc3-aa35-ef681c846099`
-- `c97daef6-221d-5565-974a-9e14acc519bd`
-- `1683f9ac-a3d1-557d-8890-affe263329da`
+- CHID-3: `d99b548c-4145-5ef9-af27-3dff731f8512`
+- CHID-6: `8afa7d9f-3f01-582d-a186-7bd542298f91`
+- CHID-8: `8c278044-0423-535d-91fb-b9f737c3773a`
+- CHID-10: `0f494011-e802-510e-8134-d6770c153adf`
+- CHID-13: `9b94097c-d6cc-59e7-92fd-130660332f95`
+
+### Variante `0DGG6Y` (CSOT, report `c4e26892`)
+
+- CHID-3: `0f0af504-ffe8-5467-8bb6-1f9264c0dd0f`
+- CHID-6: `3e6ea0af-af3b-5d85-b760-63adf6355e75`
+- CHID-8: `c4327e0d-24d9-5f4f-bda7-e6e0f946f34c`
+- CHID-10: `adff40e6-76ea-596b-b37f-d4cb9e273222`
+- CHID-13: `a9bcfe3f-1727-52c7-a7bf-b0b6087c6d8b`
 
 ## Referências públicas
 
