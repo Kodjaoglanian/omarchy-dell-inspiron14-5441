@@ -25,3 +25,10 @@ Patch: `patches/linux-omarchy-dtbs/0138-arm64-dts-qcom-x1p42100-dell-inspiron-54
 Restringe `If.DellLatitude7455` (4 alto-falantes) a `Latitude` e `Inspiron 14 Plus 7441` e adiciona `DELL-Inspiron-14-5441.conf` + `Inspiron14-5441-HiFi.conf` (2x WSA884x com `PA Volume` 6, WCD9385 headset, VA DMIC0/1).
 
 Arquivos: `upstream-omarchy-pkgs/pkgbuilds/alsa-ucm-conf/` e `patches/upstream-omarchy-pkgs/0003-alsa-ucm-conf-dell5441-2spk.diff`.
+
+## Autofix (não é upstream)
+
+O pacote `omarchy-dell5441-autofix` é local a esta ISO: ele mantém as correções
+aplicadas enquanto os PRs acima não entram. Não deve ser enviado ao
+`omarchy-pkgs`; quando os três PRs forem aceitos, ele pode ser removido.
+

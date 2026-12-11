@@ -1,0 +1,38 @@
+#!/bin/bash
+# Report whether the Dell Inspiron 14 5441 fixes are currently in place.
+set -uo pipefail
+
+BOARD=x1p42100-dell-inspiron-14-plus-5441
+DTB=/boot/dtbs/linux-omarchy/qcom/$BOARD.dtb
+JSON=/usr/lib/systemd/boot/hwids/aa64/linux-omarchy/$BOARD.json
+UCM=/usr/share/alsa/ucm2/Qualcomm/x1e80100
+LOG=/var/log/omarchy-dell5441-autofix.log
+
+echo "Dell Inspiron 14 5441 autofix"
+echo "  board compatible : $(tr '\0' '\n' </proc/device-tree/compatible 2>/dev/null | head -n1)"
+echo "  kernel           : $(uname -r)"
+echo "  dtbs package     : $(pacman -Q linux-omarchy-dtbs 2>/dev/null || echo missing)"
+echo "  ucm package      : $(pacman -Q alsa-ucm-conf 2>/dev/null || echo missing)"
+echo "  autofix package  : $(pacman -Q omarchy-dell5441-autofix 2>/dev/null || echo missing)"
+
+if [ -f "$DTB" ] && strings "$DTB" | grep -q VBL9; then
+  echo "  backlight DTB    : OK"
+else
+  echo "  backlight DTB    : MISSING/UNPATCHED ($DTB)"
+fi
+
+if [ -f "$JSON" ] && grep -q d99b548c-4145-5ef9-af27-3dff731f8512 "$JSON"; then
+  echo "  stripped CHIDs   : OK"
+else
+  echo "  stripped CHIDs   : MISSING/UNPATCHED ($JSON)"
+fi
+
+if [ -f "$UCM/DELL-Inspiron-14-5441.conf" ] && grep -q 'If.DellInspiron5441' "$UCM/x1e80100.conf"; then
+  echo "  2-speaker UCM    : OK"
+else
+  echo "  2-speaker UCM    : MISSING/UNPATCHED ($UCM)"
+fi
+
+echo "  timer            : $(systemctl is-enabled omarchy-dell5441-autofix.timer 2>/dev/null || echo unknown)"
+echo "  last runs:"
+tail -n 5 "$LOG" 2>/dev/null | sed 's/^/    /' || echo "    (no log yet)"

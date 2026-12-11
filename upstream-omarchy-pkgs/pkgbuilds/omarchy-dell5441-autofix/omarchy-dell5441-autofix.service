@@ -1,0 +1,11 @@
+[Unit]
+Description=Re-apply Dell Inspiron 14 5441 Snapdragon fixes
+Documentation=https://github.com/Kodjaoglanian/omarchy-dell-inspiron14-5441
+After=local-fs.target
+ConditionPathExists=/proc/device-tree/compatible
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/omarchy-dell5441/autofix --rebuild
+Nice=10
+IOSchedulingClass=idle

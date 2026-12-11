@@ -1,0 +1,14 @@
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = linux-omarchy
+Target = linux-omarchy-headers
+Target = linux-omarchy-dtbs
+Target = alsa-ucm-conf
+Target = limine-mkinitcpio-hook
+
+[Action]
+Description = Re-applying Dell Inspiron 14 5441 fixes...
+When = PostTransaction
+Exec = /usr/local/lib/omarchy-dell5441/autofix --from-pacman

@@ -1,44 +1,51 @@
 # Validação
 
-## ISO experimental
+## ISO final (v3)
 
 - Arquivo: `omarchy-2026.12.10-aarch64-snapdragon-local.iso`
-- Tamanho: `7110971392` bytes
-- SHA-256: `1c43d06485cae8820d8d29f80617c2e42875a5a195780d349867c0d40223c99f`
+- Tamanho: `7111180288` bytes
+- SHA-256: `cf7342b160d92ba4d935cf470bca21d5afadc6c1cd4454cd613113659ba1e65c`
 - Volume label: `OMARCHY_202612`
-- UUID archiso: `2026-12-10-13-26-33-00`
+- Kernel: `linux-omarchy 7.3.8-1`
+- Root image: 219 pacotes, incluindo `omarchy-dell5441-autofix 1.0.0-1`
 
-A ISO não é distribuída neste repositório por tamanho. O hash permite verificar uma cópia obtida separadamente.
+A ISO não é distribuída neste repositório por tamanho. O hash permite verificar
+uma cópia obtida separadamente.
 
 ## Pacotes
 
-- `linux-omarchy-dtbs-7.3-150-aarch64.pkg.tar.zst`
-  - SHA-256: `9a7d5d04da660ca5d71c71c1a6e4ea53ae4a05a9d588a5f5b80515b8ae77ba92`
-- `linux-omarchy-dtbs-build-7.3-150-aarch64.pkg.tar.zst` (build local)
-  - SHA-256: `91eab36b8001e2757024a8895386823b3688c5faef69ee5610e4111f5bd2f2f6`
+- `linux-omarchy-dtbs-7.3-151-aarch64.pkg.tar.zst`
+  - SHA-256: `04d49ac8b10be2578ced507bedd868cac0b8d8c4ed03e4d5cb2207d99c25c109`
+- `linux-omarchy-dtbs-build-7.3-151-aarch64.pkg.tar.zst`
+  - SHA-256: `eb49ef65b9b4fefab1e696716920ecb0e5a0553d22839abd4feabd39d91d4625`
+- `alsa-ucm-conf-1.2.16.1.r45.gd260eed-14-aarch64.pkg.tar.zst`
+  - SHA-256: `ad513486a5969306c66cd1d964b08bf88638c8b135eab7fa75b3a831b813f1d8`
+- `omarchy-dell5441-autofix-1.0.0-1-aarch64.pkg.tar.zst`
+  - SHA-256: `61ecc27dd407ddd4547ef077fa3be74d6338618b4c5a957f6ab52f9c915163b8`
 
 ## Device Tree
 
-- DTS experimental: `dts/x1p42100-dell-inspiron-14-plus-5441.experimental.dts`
-- DTB compilado: `dts/x1p42100-dell-inspiron-14-plus-5441.experimental.dtb`
-- SHA-256 do DTB: `15fad00e7d67863fc4daea48df55b4ea6c5fed25a6507bad462bf414443b1605`
-- Tamanho do DTB: `216468` bytes
-
-O DTB embutido no UKI da ISO foi comparado ao DTB do pacote e tem o mesmo SHA-256 e tamanho.
+- DTS: `dts/x1p42100-dell-inspiron-14-plus-5441.experimental.dts`
+- DTB: `dts/x1p42100-dell-inspiron-14-plus-5441.experimental.dtb`
+- SHA-256 do DTB: `428615303da19be5fec525c6238018d68352321d2688ca2260f685d0e94218a4`
+- Tamanho do DTB: `216436` bytes
 
 ## Hwids
 
-O JSON final contém dez identificadores: os cinco da variante já suportada e os cinco da variante `LGD07a6`. Todos os dez foram encontrados em `hwids.bin` no UKI em codificação little-endian.
+O JSON contém dez identificadores sem zero à esquerda: cinco da variante
+`0DGG6Y` e cinco da variante `0DM3W1`. Os dez foram confirmados dentro de
+`.hwids` no UKI.
 
-Verificação reproduzível: `validation/hwids-bin-verification.log`.
+## Conteúdo verificado da imagem instalável
 
-## Conteúdo da imagem instalável
-
-- `linux-omarchy 7.3.6-52`
-- `linux-omarchy-dtbs 7.3-150`
-- `systemd-stub-omarchy 262.2-2`
-- DTB Dell em `boot/dtbs/linux-omarchy/qcom/x1p42100-dell-inspiron-14-plus-5441.dtb`
-- Firmware Dell no mirror offline, incluindo ADSP/CDSP/GPU/vídeo
+- `linux-omarchy 7.3.8-1`
+- `linux-omarchy-dtbs 7.3-151`
+- `alsa-ucm-conf ...-14`
+- `omarchy-dell5441-autofix 1.0.0-1`
+- DTB Dell com `VBL9` e `sound` habilitado
+- UCM com `If.DellInspiron5441`
+- Timer `omarchy-dell5441-autofix.timer` habilitado
+- Firmware Dell no mirror offline (ADSP/CDSP/GPU/vídeo)
 
 ## Checks do omarchy-pkgs
 
@@ -54,13 +61,10 @@ Log sanitizado: `validation/omarchy-pkgs-fast-checks.log`.
 
 ## Gravação USB
 
-A ISO foi gravada por SCSI pass-through no Windows e verificada pela leitura de volta de todos os `7110971392` bytes.
+A ISO foi gravada em `\\.\PhysicalDrive1` no pendrive autorizado
+(`AUT483 CP340ACF_CP340A`) e verificada pela releitura integral. O serial do
+dispositivo foi conferido localmente e não é publicado.
 
-- Hash bruto lido do USB: `1eeb5ed9e4cca28dfd90545216704f893e9643bac68772ec8da01938f9c19bc6`
-- Hash da ISO após aplicar a normalização GPT feita pelo Windows: `1eeb5ed9e4cca28dfd90545216704f893e9643bac68772ec8da01938f9c19bc6`
-
-O Windows alterou somente 12 bytes do GPT para ajustar backup LBA e último LBA utilizável ao tamanho físico do pendrive. As entradas de partição, GUIDs e todo o conteúdo bootável permanecem iguais aos da ISO.
-
-## Limitação principal
-
-O boot no Dell Inspiron 14 5441 ainda não foi validado. A hipótese testável é que os hwids adicionados façam o `systemd-stub` selecionar o DTB correto; o backlight e a desativação de áudio/vídeo precisam de validação em hardware real.
+- Hash lido do pendrive: `cf7342b160d92ba4d935cf470bca21d5afadc6c1cd4454cd613113659ba1e65c`
+- Hash da ISO: `cf7342b160d92ba4d935cf470bca21d5afadc6c1cd4454cd613113659ba1e65c`
+- Correspondência exata byte a byte.

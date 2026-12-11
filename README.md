@@ -22,10 +22,23 @@ O `systemd-stub` (`src/boot/chid.c`, `smbios_to_hashable_string`) **remove zeros
 
 - `patches/upstream-omarchy-pkgs/`: diffs prontos para `omacom/omarchy-pkgs`.
 - `patches/linux-omarchy-dtbs/`: patch `0138` do Device Tree.
-- `upstream-omarchy-pkgs/pkgbuilds/`: cópia final de `linux-omarchy-dtbs` e `alsa-ucm-conf` para inspeção direta.
+- `upstream-omarchy-pkgs/pkgbuilds/`: cópia final de `linux-omarchy-dtbs`, `alsa-ucm-conf` e `omarchy-dell5441-autofix` para inspeção direta.
 - `dts/`: DTS final e DTB compilado.
 - `scripts/`: scripts de build, validação e integração.
 - `validation/`: hashes e logs dos fast checks do `omarchy-pkgs`.
+
+## Atualizações sem dor de cabeça
+
+A ISO v3 inclui o pacote `omarchy-dell5441-autofix`, que reaplica
+automaticamente as correções depois de qualquer atualização de kernel,
+`linux-omarchy-dtbs` ou `alsa-ucm-conf`, e confere diariamente se algo foi
+sobrescrito. Detalhes em [`AUTOFIX.md`](AUTOFIX.md).
+
+Verificação rápida:
+
+```bash
+omarchy-dell5441-status
+```
 
 ## Escopo e segurança
 

@@ -1,0 +1,56 @@
+pkgname=omarchy-dell5441-autofix
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Keep the Dell Inspiron 14 5441 Snapdragon fixes applied across updates"
+arch=('aarch64')
+url='https://github.com/Kodjaoglanian/omarchy-dell-inspiron14-5441'
+license=('MIT')
+depends=('bash' 'coreutils' 'gcc' 'patch' 'python' 'linux-omarchy-dtbs' 'alsa-ucm-conf' 'limine-mkinitcpio-hook')
+options=('!strip' '!debug')
+install=omarchy-dell5441-autofix.install
+source=('autofix'
+        '0138-backlight.patch'
+        'chids.json'
+        'DELL-Inspiron-14-5441.conf'
+        'Inspiron14-5441-HiFi.conf'
+        'x1e80100-dell-inspiron-14-5441.conf'
+        'omarchy-dell5441-autofix.service'
+        'omarchy-dell5441-autofix.timer'
+        '80-omarchy-dell5441-autofix.hook'
+        'omarchy-dell5441-status'
+        'x1p42100-dell-inspiron-14-plus-5441.dtb')
+sha256sums=('3893163b8914a997e04855a27ddb442f317068334197c274a491cd01af1523ae'
+            '28084fa961a447fbc73f522af75fa669b3fe5b4123aa1935f0d6f0ca1fe33cdd'
+            'bab09495835bc43bcacccfaa99f406f44b6418b8817aff0a851a51961285d6c3'
+            'a76a8bd3d91ca198e7f261ab00d096c62b39cb54616f8a333fcee26e0ed16d9d'
+            '27c893e6e857752784aa65b6410a8bc96f1f50c5461431d96fc7ba8e2e735e5e'
+            '4d782f4b843875045e1f7ea6f2ee6498460451d9d26c45c58cd50b7a3df500b7'
+            '2a9f55b5c2b818b324ba545549c55340ff310e0b95ae68aa04468ef905104c88'
+            'dcbfe62ecf6f7902401236590b54e6437f8475bad6483edb148b6c8e95851723'
+            '133404e0a3272e42b5c4b3dea13aa8287b32b9a41752209ce63cc66ca54b7a08'
+            'a42d421745460215fc372018f7d7da6b710fa187684a748279b5be3d8c0324b6'
+            '428615303da19be5fec525c6238018d68352321d2688ca2260f685d0e94218a4')
+
+package() {
+  install -Dm755 autofix "$pkgdir/usr/local/lib/omarchy-dell5441/autofix"
+  install -Dm755 omarchy-dell5441-status "$pkgdir/usr/local/bin/omarchy-dell5441-status"
+
+  install -Dm644 0138-backlight.patch "$pkgdir/usr/local/share/omarchy-dell5441/0138-backlight.patch"
+  install -Dm644 chids.json "$pkgdir/usr/local/share/omarchy-dell5441/chids.json"
+  install -Dm644 x1p42100-dell-inspiron-14-plus-5441.dtb \
+    "$pkgdir/usr/local/share/omarchy-dell5441/fallback/7.3/x1p42100-dell-inspiron-14-plus-5441.dtb"
+
+  install -Dm644 DELL-Inspiron-14-5441.conf \
+    "$pkgdir/usr/local/share/omarchy-dell5441/ucm/DELL-Inspiron-14-5441.conf"
+  install -Dm644 Inspiron14-5441-HiFi.conf \
+    "$pkgdir/usr/local/share/omarchy-dell5441/ucm/Inspiron14-5441-HiFi.conf"
+  install -Dm644 x1e80100-dell-inspiron-14-5441.conf \
+    "$pkgdir/usr/local/share/omarchy-dell5441/ucm/x1e80100-dell-inspiron-14-5441.conf"
+
+  install -Dm644 omarchy-dell5441-autofix.service \
+    "$pkgdir/usr/lib/systemd/system/omarchy-dell5441-autofix.service"
+  install -Dm644 omarchy-dell5441-autofix.timer \
+    "$pkgdir/usr/lib/systemd/system/omarchy-dell5441-autofix.timer"
+  install -Dm644 80-omarchy-dell5441-autofix.hook \
+    "$pkgdir/etc/pacman.d/hooks/80-omarchy-dell5441-autofix.hook"
+}

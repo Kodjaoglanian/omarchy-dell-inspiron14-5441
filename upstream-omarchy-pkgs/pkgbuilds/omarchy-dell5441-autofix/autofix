@@ -1,0 +1,250 @@
+#!/bin/bash
+# Keep the Dell Inspiron 14 5441 (Snapdragon X Plus) fixes applied across
+# package and kernel updates.
+#
+# The fixes live in two places upstream will overwrite:
+#   - /boot/dtbs/linux-omarchy/qcom/x1p42100-dell-inspiron-14-plus-5441.dtb
+#     (backlight power/enable, patch 0138)
+#   - /usr/lib/systemd/boot/hwids/aa64/linux-omarchy/
+#     x1p42100-dell-inspiron-14-plus-5441.json (CHIDs without leading zeroes)
+#   - /usr/share/alsa/ucm2/Qualcomm/x1e80100/ (2-speaker UCM profile)
+#
+# This script rebuilds the DTB from the installed kernel headers (always the
+# matching kernel), merges the CHIDs, re-applies the UCM profile, and asks
+# limine to rebuild the UKIs when anything changed.
+set -uo pipefail
+
+STATE=/var/lib/omarchy-dell5441
+SHARE=/usr/local/share/omarchy-dell5441
+LOG=/var/log/omarchy-dell5441-autofix.log
+BOARD=x1p42100-dell-inspiron-14-plus-5441
+DTB_DST=/boot/dtbs/linux-omarchy/qcom/$BOARD.dtb
+JSON_DST=/usr/lib/systemd/boot/hwids/aa64/linux-omarchy/$BOARD.json
+UCM_DIR=/usr/share/alsa/ucm2/Qualcomm/x1e80100
+HOOK_90=/etc/pacman.d/hooks/90-mkinitcpio-install.hook
+
+mode=${1:-}
+mkdir -p "$STATE" "$(dirname "$LOG")" 2>/dev/null
+exec 9>/run/omarchy-dell5441-autofix.lock 2>/dev/null || exit 0
+flock -n 9 || exit 0
+
+log() { printf '%s %s\n' "$(date -Is)" "$*" >>"$LOG"; }
+
+is_target() {
+  local compat=""
+  if [ -r /proc/device-tree/compatible ]; then
+    compat=$(tr '\0' '\n' </proc/device-tree/compatible 2>/dev/null)
+  fi
+  case "$compat" in
+    *dell,purwa-inspiron-14-plus-5441*) return 0 ;;
+  esac
+  [ "$(cat /sys/class/dmi/id/product_name 2>/dev/null)" = "Inspiron 14 5441" ] && return 0
+  return 1
+}
+
+backup() {
+  local f=$1 d
+  [ -e "$f" ] || return 0
+  d=$(mktemp -d "$STATE/backup/$(date +%Y%m%d-%H%M%S).XXXXXX") || return 0
+  cp -a "$f" "$d/" 2>/dev/null || true
+}
+
+install_if_changed() {
+  local src=$1 dst=$2 mode=${3:-644}
+  if [ -e "$dst" ] && cmp -s "$src" "$dst"; then
+    return 1
+  fi
+  backup "$dst"
+  install -Dm"$mode" "$src" "$dst" || return 1
+  return 0
+}
+
+pick_headers() {
+  local d best=""
+  for d in $(for x in /usr/lib/modules/*/build; do
+      [ -r "$x/arch/arm64/boot/dts/qcom/$BOARD.dts" ] && printf '%s\n' "$x"
+    done | sort -V); do
+    best=$d
+  done
+  [ -n "$best" ] && printf '%s\n' "$best"
+}
+
+compile_dtb() {
+  local hdr=$1 tmp dtc dump
+  tmp=$(mktemp -d /tmp/omarchy-dell5441-dtb.XXXXXX) || return 1
+  dtc="$hdr/scripts/dtc/dtc"
+  [ -x "$dtc" ] || { rm -rf "$tmp"; return 1; }
+  cp "$hdr/arch/arm64/boot/dts/qcom/$BOARD.dts" "$tmp/$BOARD.dts" || { rm -rf "$tmp"; return 1; }
+  if ! grep -q 'vreg_edp_bl' "$tmp/$BOARD.dts"; then
+    if ! ( cd "$tmp" && patch -p6 --forward --fuzz=3 <"$SHARE/0138-backlight.patch" >/dev/null 2>&1 ); then
+      grep -q 'vreg_edp_bl' "$tmp/$BOARD.dts" || { rm -rf "$tmp"; return 1; }
+    fi
+  fi
+  cpp -nostdinc -I "$hdr/include" -I "$hdr/arch/arm64/boot/dts" \
+      -I "$hdr/arch/arm64/boot/dts/qcom" -undef -x assembler-with-cpp \
+      "$tmp/$BOARD.dts" "$tmp/pre.dts" >/dev/null 2>&1 || { rm -rf "$tmp"; return 1; }
+  "$dtc" -@ -I dts -O dtb -o "$tmp/$BOARD.dtb" "$tmp/pre.dts" >/dev/null 2>&1 || { rm -rf "$tmp"; return 1; }
+  dump=$("$dtc" -I dtb -O dts "$tmp/$BOARD.dtb" 2>/dev/null) || { rm -rf "$tmp"; return 1; }
+  case "$dump" in *VBL9*) : ;; *) rm -rf "$tmp"; return 1 ;; esac
+  case "$dump" in *X1E80100-LENOVO-Thinkpad-T14s*) : ;; *) rm -rf "$tmp"; return 1 ;; esac
+  printf '%s\n' "$tmp/$BOARD.dtb"
+}
+
+merge_json() {
+  local out
+  out=$(mktemp) || return 1
+  python3 - "$JSON_DST" "$SHARE/chids.json" "$out" <<'PY'
+import json
+import os
+import sys
+
+src, ours, out = sys.argv[1:4]
+base = {}
+if os.path.exists(src):
+    try:
+        with open(src) as f:
+            base = json.load(f)
+    except Exception:
+        base = {}
+with open(ours) as f:
+    mine = json.load(f)
+base.setdefault("type", "devicetree")
+base["name"] = base.get("name") or mine["name"]
+base["compatible"] = base.get("compatible") or mine["compatible"]
+hwids = list(base.get("hwids", []))
+for chid in mine["hwids"]:
+    if chid not in hwids:
+        hwids.append(chid)
+base["hwids"] = hwids
+with open(out, "w") as f:
+    json.dump(base, f, indent=4)
+    f.write("\n")
+PY
+  if [ $? -ne 0 ]; then
+    rm -f "$out"
+    return 1
+  fi
+  install_if_changed "$out" "$JSON_DST"
+  local rc=$?
+  rm -f "$out"
+  return $rc
+}
+
+patch_ucm() {
+  local changed=0
+  install_if_changed "$SHARE/ucm/DELL-Inspiron-14-5441.conf" \
+    "$UCM_DIR/DELL-Inspiron-14-5441.conf" && changed=1
+  install_if_changed "$SHARE/ucm/Inspiron14-5441-HiFi.conf" \
+    "$UCM_DIR/Inspiron14-5441-HiFi.conf" && changed=1
+
+  [ -f "$UCM_DIR/x1e80100.conf" ] || return $changed
+  local tmp
+  tmp=$(mktemp) || return $changed
+  python3 - "$UCM_DIR/x1e80100.conf" "$SHARE/ucm/x1e80100-dell-inspiron-14-5441.conf" "$tmp" <<'PY'
+import sys
+
+conf_path, block_path, out_path = sys.argv[1:4]
+with open(conf_path) as f:
+    conf = f.read()
+with open(block_path) as f:
+    block = f.read().strip()
+
+broad = 'Regex "Dell Inc.*(Latitude|Inspiron).*"'
+narrow = 'Regex "Dell Inc.*(Latitude.*|Inspiron.*-Inspiron 14 Plus 7441.*)"'
+changed = False
+if broad in conf:
+    conf = conf.replace(broad, narrow)
+    changed = True
+if "If.DellInspiron5441" not in conf:
+    if not conf.endswith("\n"):
+        conf += "\n"
+    conf += "\n" + block + "\n"
+    changed = True
+with open(out_path, "w") as f:
+    f.write(conf)
+sys.exit(0 if changed else 1)
+PY
+  local rc=$?
+  if [ $rc -eq 0 ]; then
+    install_if_changed "$tmp" "$UCM_DIR/x1e80100.conf" && changed=1
+  fi
+  rm -f "$tmp"
+  return $changed
+}
+
+rebuild_boot() {
+  if command -v omarchy-update-qualcomm-device-trees >/dev/null 2>&1; then
+    omarchy-update-qualcomm-device-trees >>"$LOG" 2>&1 || true
+  fi
+  if command -v limine-mkinitcpio >/dev/null 2>&1; then
+    log "rebuilding boot images with limine-mkinitcpio"
+    limine-mkinitcpio >>"$LOG" 2>&1 || log "ERROR: limine-mkinitcpio failed"
+  elif command -v mkinitcpio >/dev/null 2>&1; then
+    log "rebuilding boot images with mkinitcpio -P"
+    mkinitcpio -P >>"$LOG" 2>&1 || log "ERROR: mkinitcpio -P failed"
+  else
+    log "ERROR: no boot image builder found"
+  fi
+}
+
+if ! is_target; then
+  log "not a Dell Inspiron 14 5441; nothing to do"
+  exit 0
+fi
+
+changed=0
+
+hdr=$(pick_headers)
+tmpdtb=""
+if [ -n "$hdr" ]; then
+  tmpdtb=$(compile_dtb "$hdr")
+fi
+if [ -n "$tmpdtb" ]; then
+  if install_if_changed "$tmpdtb" "$DTB_DST"; then
+    log "installed patched DTB built from $hdr"
+    changed=1
+  fi
+  rm -rf "$(dirname "$tmpdtb")"
+else
+  series=$(uname -r | cut -d. -f1-2)
+  fallback="$SHARE/fallback/$series/$BOARD.dtb"
+  if [ -f "$fallback" ] && install_if_changed "$fallback" "$DTB_DST"; then
+    log "WARNING: DTB build failed; installed stored fallback for $series"
+    changed=1
+  else
+    log "ERROR: could not build patched DTB and no safe fallback for $series"
+  fi
+fi
+
+if merge_json; then
+  log "merged stripped CHIDs into $JSON_DST"
+  changed=1
+fi
+
+if patch_ucm; then
+  log "re-applied the 2-speaker ALSA UCM profile"
+  changed=1
+fi
+
+need_rebuild=$changed
+if [ "$need_rebuild" -eq 0 ]; then
+  for uki in $(find /boot /efi -path '*/EFI/Linux/*.efi' 2>/dev/null); do
+    if [ "$uki" -ot "$DTB_DST" ] || [ "$uki" -ot "$JSON_DST" ]; then
+      need_rebuild=1
+      break
+    fi
+  done
+fi
+
+if [ "$mode" = "--from-pacman" ] && [ -f "$HOOK_90" ]; then
+  # The limine hook runs after this one and rebuilds the boot images with the
+  # files already in place.
+  need_rebuild=0
+fi
+
+if [ "$need_rebuild" -eq 1 ]; then
+  rebuild_boot
+fi
+
+log "done (mode=${mode:-manual}, changed=$changed, rebuilt=$need_rebuild)"
+exit 0

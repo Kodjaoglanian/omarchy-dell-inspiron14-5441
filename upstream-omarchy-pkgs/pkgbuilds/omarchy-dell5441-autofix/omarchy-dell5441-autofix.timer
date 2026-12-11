@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily check that the Dell Inspiron 14 5441 fixes are still applied
+
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=1d
+Persistent=true
+
+[Install]
+WantedBy=timers.target

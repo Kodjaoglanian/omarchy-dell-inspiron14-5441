@@ -1,0 +1,17 @@
+{
+    "type": "devicetree",
+    "name": "Dell Inspiron 14 5441 (X1P-42-100)",
+    "compatible": "dell,purwa-inspiron-14-plus-5441",
+    "hwids": [
+        "0f0af504-ffe8-5467-8bb6-1f9264c0dd0f",
+        "3e6ea0af-af3b-5d85-b760-63adf6355e75",
+        "c4327e0d-24d9-5f4f-bda7-e6e0f946f34c",
+        "adff40e6-76ea-596b-b37f-d4cb9e273222",
+        "a9bcfe3f-1727-52c7-a7bf-b0b6087c6d8b",
+        "d99b548c-4145-5ef9-af27-3dff731f8512",
+        "8afa7d9f-3f01-582d-a186-7bd542298f91",
+        "8c278044-0423-535d-91fb-b9f737c3773a",
+        "0f494011-e802-510e-8134-d6770c153adf",
+        "9b94097c-d6cc-59e7-92fd-130660332f95"
+    ]
+}
